@@ -96,6 +96,21 @@ Use a real `button` only for an actual action such as opening a modal.
 
 Do not leave old `href="#"` placeholders on published pages unless the link is deliberately not ready.
 
+## Inline Spacing And Post Width (Critical Regression Checks)
+
+The official GreenLight converter trims each HTML text node. Ordinary whitespace immediately before or after inline elements can therefore disappear in the generated blocks, joining words such as `weren't` and `stopping` into `weren'tstopping`.
+
+- Before converting, preserve intentional spaces at inline boundaries with `&nbsp;` in the source HTML, including boundaries around `a`, `strong`, `em`, `code`, and adjacent `span` elements.
+- Do not add a space before punctuation when the original sentence has none.
+- Validate the rendered HTML text after conversion, with Gutenberg comments removed but without inserting artificial spaces between inline tags. Check links and emphasis in the middle of sentences, not only the block JSON.
+- Keep a regression check for examples such as `You weren't stopping chat room trolls;` so this specific failure cannot pass unnoticed.
+
+For a full-width article post with a 1100px content column:
+
+- Put `alignfull` on the outer `.wocrd-page` GreenShift element so the post can escape Blocksy's narrower default content column. The converter should emit `"align":"full"` in that block's JSON.
+- Keep the inner `.woc-page-wrapper` centered at `max-width:1100px`, with `width:100%` and `box-sizing:border-box`.
+- A `max-width:1100px` on an inner wrapper alone is not enough if its parent is still constrained by the theme's normal post column. Check both the outer full-width alignment and the inner width in the generated blocks.
+
 ## Style Manager
 
 The GreenShift Style Manager dummy wrapper must stay harmless.
